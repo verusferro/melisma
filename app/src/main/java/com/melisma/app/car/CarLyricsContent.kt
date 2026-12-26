@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,9 +66,10 @@ import com.melisma.app.ui.lyrics.LyricsView
  * they are. The same rule settles the seek: tapping a line to jump to it is a phone gesture, and its
  * absence here is the platform being right.
  *
- * **Every choice is the phone's.** View mode, background style, romanization, furigana, translation,
- * type size, sync offset — all read from the same [Settings] the phone screen reads, because a car
- * is the worst possible place to be toggling anything.
+ * **Nearly every choice is the phone's.** View mode, background style, romanization, furigana, type
+ * size — all read from the same [Settings] the phone screen reads, because a car is the worst
+ * possible place to be toggling anything. The host's buttons change two: translation on or off, and
+ * the car's own sync offset, which can only be judged by listening to the car.
  */
 @Composable
 fun CarLyricsContent(container: AppContainer, insets: PaddingValues) {
@@ -94,7 +97,7 @@ fun CarLyricsContent(container: AppContainer, insets: PaddingValues) {
         state = lyricsState,
         hasTrack = snapshot.hasTrack,
         permissionGranted = permitted,
-        positionMs = snapshot.playback.currentMs() + settings.offsetFor(snapshot.track?.cacheKey),
+        positionMs = snapshot.playback.currentMs() + settings.carOffsetFor(snapshot.track?.cacheKey),
         settings = settings,
     )
     val document = (lyricsState as? LyricsState.Loaded)?.document?.takeIf { glance is CarGlance.Now }
@@ -138,25 +141,37 @@ fun CarLyricsContent(container: AppContainer, insets: PaddingValues) {
 
         // Inside the host's own idea of what is visible: it draws a header and an action strip over
         // this surface and says where, so the words go in the gap rather than under the furniture.
-        Box(Modifier.fillMaxSize().padding(insets)) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val beside = maxWidth - insets.calculateLeftPadding(LayoutDirection.Ltr) -
+                insets.calculateRightPadding(LayoutDirection.Ltr)
+            // Sharing the screen with a map, the gap beside the host's song card is a sliver, so the
+            // words go under the card at full width instead, and the cover is left out.
+            val narrow = beside < 480.dp && maxHeight >= 480.dp
+            val roomForCover = beside >= 480.dp
             val track = snapshot.track
-            when {
-                document == null -> CarStatus(text = statusText(glance), accent = colors.accent)
+            Box(Modifier.fillMaxSize().padding(if (narrow) UNDER_CARD else insets)) {
+                when {
+                    document == null -> CarStatus(text = statusText(glance), accent = colors.accent)
 
-                settings.viewMode == ViewMode.CINEMA && track != null -> CarCinema(
-                    track = track,
-                    playback = snapshot.playback,
-                    artwork = artwork,
-                    accent = colors.accent,
-                    side = settings.mediaPanelSide,
-                    lyrics = { modifier -> CarLyrics(container, document, settings, snapshot, modifier) },
-                )
+                    settings.viewMode == ViewMode.CINEMA && track != null && roomForCover -> CarCinema(
+                        track = track,
+                        playback = snapshot.playback,
+                        artwork = artwork,
+                        accent = colors.accent,
+                        side = settings.mediaPanelSide,
+                        lyrics = { modifier -> CarLyrics(container, document, settings, snapshot, modifier) },
+                    )
 
-                else -> CarLyrics(container, document, settings, snapshot, Modifier.fillMaxSize())
+                    else -> CarLyrics(container, document, settings, snapshot, Modifier.fillMaxSize())
+                }
             }
         }
     }
 }
+
+// ponytail: the host never reports the card's height; this is Android Auto 18.2's two-line card. Raise
+// it if a host draws a taller one over the first line.
+private val UNDER_CARD = PaddingValues(start = 12.dp, top = 132.dp, end = 12.dp, bottom = 12.dp)
 
 @Composable
 private fun CarLyrics(
@@ -167,8 +182,8 @@ private fun CarLyrics(
     modifier: Modifier,
 ) {
     val playback = snapshot.playback
-    val offset = settings.offsetFor(snapshot.track?.cacheKey)
-    // The same sum the phone uses. Recreated only when playback or the offset changes, so the draw
+    val offset = settings.carOffsetFor(snapshot.track?.cacheKey)
+    // The sum the templated screen uses. Recreated only when playback or the offset changes, so the draw
     // phase reads a lambda that is never stale — the mistake that once froze the phone's own view.
     val position = remember(playback, offset) { { playback.currentMs() + offset } }
 

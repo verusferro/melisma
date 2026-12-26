@@ -21,6 +21,9 @@
     <string name="car_warning_accept">Show lyrics</string>
     <string name="car_next">Next: %1$s</string>
     <string name="car_instrumental">Instrumental</string>
+    <string name="car_sync_earlier">Lyrics %1$.1f s earlier in the car</string>
+    <string name="car_sync_later">Lyrics %1$.1f s later in the car</string>
+    <string name="car_sync_none">Lyrics in step with the phone</string>
     <string name="car_silent">Nothing playing</string>
     <string name="car_silent_body">Start a song and the words follow it.</string>
     <string name="car_none">No lyrics for this one</string>

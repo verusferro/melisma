@@ -1,6 +1,7 @@
 package com.melisma.app.car
 
 import androidx.car.app.CarContext
+import androidx.car.app.CarToast
 import androidx.car.app.Screen
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
@@ -11,6 +12,7 @@ import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.car.app.versioning.CarAppApiLevels
+import androidx.car.app.navigation.model.MapController
 import androidx.car.app.navigation.model.MapWithContentTemplate
 import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.Lifecycle
@@ -19,7 +21,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.melisma.app.AppContainer
 import com.melisma.app.MelismaApp
 import com.melisma.app.R
+import com.melisma.app.lyrics.LyricsState
+import com.melisma.app.lyrics.provider.cleanTrackTitle
+import com.melisma.app.lyrics.provider.splitArtists
 import com.melisma.app.media.Transport
+import com.melisma.app.settings.TranslationSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -56,6 +62,7 @@ class CarLyricsScreen(
         val artist: String,
         val transport: Transport,
         val playing: Boolean,
+        val translating: Boolean,
         /**
          * Whether the app is drawing itself on the car's surface.
          *
@@ -104,9 +111,8 @@ class CarLyricsScreen(
                 state = container.lyrics.state.value,
                 hasTrack = snapshot.hasTrack,
                 permissionGranted = container.media.permissionGranted.value,
-                // The same sum the phone uses, offset included: two screens disagreeing about where
-                // the song is would be worse than either being wrong on its own.
-                positionMs = playback.currentMs() + settings.offsetFor(snapshot.track?.cacheKey),
+                // The same sum the phone uses, offset included, plus the delay of the car's speakers.
+                positionMs = playback.currentMs() + settings.carOffsetFor(snapshot.track?.cacheKey),
                 settings = settings,
             ),
             title = snapshot.track?.title?.takeIf { it.isNotBlank() }
@@ -114,6 +120,7 @@ class CarLyricsScreen(
             artist = snapshot.track?.artist?.takeIf { it.isNotBlank() }.orEmpty(),
             transport = snapshot.transport,
             playing = playback.isPlaying,
+            translating = settings.translationSource != TranslationSource.OFF,
             // The phone's own switch wins: somebody who asked for the plain screen gets it even where
             // the full one would work.
             onSurface = surface.live.value &&
@@ -140,22 +147,56 @@ class CarLyricsScreen(
     private fun Content.onSurfaceTemplate(): Template {
         val pane = Pane.Builder()
             .addRow(
+                // The short forms: every line these wrap onto covers a line of lyrics.
                 Row.Builder()
-                    .setTitle(title)
-                    .apply { if (artist.isNotEmpty()) addText(artist) }
+                    .setTitle(oneCardLine(cleanTrackTitle(title), 23))
+                    .apply { splitArtists(artist).firstOrNull()?.let { addText(oneCardLine(it, 28)) } }
                     .build(),
             )
 
-        val content = PaneTemplate.Builder(pane.build())
-            .setTitle(carContext.getString(R.string.app_name))
-            .setHeaderAction(Action.BACK)
-            .build()
+        // No header: the host lays this card over the surface, and the words need the room more than
+        // the app's name does. CarLyricsContent counts on its height.
+        val content = PaneTemplate.Builder(pane.build()).build()
 
         val template = MapWithContentTemplate.Builder()
             .setContentTemplate(content)
-
+            .setMapController(MapController.Builder().setMapActionStrip(lyricsStrip()).build())
         transportStrip()?.let { template.setActionStrip(it) }
         return template.build()
+    }
+
+    /**
+     * The buttons for the words rather than the music: translation, and moving the words against the
+     * music for speakers that play later than the phone thinks. Apart from the transport row because
+     * beside a map that row has space for three.
+     */
+    private fun Content.lyricsStrip(): ActionStrip = ActionStrip.Builder()
+        .addAction(
+            action(
+                if (translating) R.drawable.ic_car_translate else R.drawable.ic_car_translate_off,
+                null,
+                ::toggleTranslation,
+            ),
+        )
+        .addAction(action(R.drawable.ic_car_sync_later, null) { nudge(-SYNC_STEP_MS) })
+        .addAction(action(R.drawable.ic_car_sync_earlier, null) { nudge(SYNC_STEP_MS) })
+        .build()
+
+    private fun nudge(byMs: Int) {
+        val settings = container.settings
+        settings.setCarSyncOffset(settings.current.carSyncOffsetMs + byMs)
+        val seconds = settings.current.carSyncOffsetMs / 1000f
+        val message = when {
+            seconds > 0 -> carContext.getString(R.string.car_sync_earlier, seconds)
+            seconds < 0 -> carContext.getString(R.string.car_sync_later, -seconds)
+            else -> carContext.getString(R.string.car_sync_none)
+        }
+        CarToast.makeText(carContext, message, CarToast.LENGTH_SHORT).show()
+    }
+
+    private fun toggleTranslation() {
+        val supplied = (container.lyrics.state.value as? LyricsState.Loaded)?.translationAvailable == true
+        container.settings.toggleTranslation(supplied)
     }
 
     private fun Content.fallback(): Template = when (glance) {
@@ -274,6 +315,9 @@ class CarLyricsScreen(
          */
         const val TICK_MS = 500L
 
+        /** One press of a sync button. */
+        const val SYNC_STEP_MS = 100
+
         /**
          * A floor between redraws, whatever the words do.
          *
@@ -283,6 +327,21 @@ class CarLyricsScreen(
          */
         const val MIN_REDRAW_GAP_MS = 1_000L
     }
+}
+
+/**
+ * [text] cut to about [width] Latin letters, East Asian ones counting double. The host draws the card
+ * and wraps what does not fit, with no way to ask for one line or for scrolling.
+ *
+ * ponytail: counted rather than measured, for Android Auto 18.2's card; lower the widths if one wraps.
+ */
+internal fun oneCardLine(text: String, width: Int): String {
+    var used = 0
+    val fits = text.indices.firstOrNull { i ->
+        used += if (text[i].code >= 0x2E80) 2 else 1
+        used > width
+    } ?: return text
+    return text.take(fits - 1).trimEnd() + "…"
 }
 
 /** A transport button, named before it becomes an `Action` the host can validate. */

@@ -95,6 +95,7 @@ which skips the install checks altogether.
 | **Spotify Canvas, blurred** | If Canvas is set to *Blurred*, the blurred video plays behind the words, as on the phone (Android 12 or later). *Full* does not play in the car: a video is something to watch, and blurred it is only colour in motion. |
 | **Cinema view** | If the phone is in Cinema view, the car shows the cover, the title, the artist and a progress line beside the words, on the side the phone was told to use. |
 | **The controls** | Play, pause, previous and next, drawn by the car rather than by us — bigger targets, in the place the driver already looks for them. Only the ones the player actually accepts. |
+| **Translation and sync** | A button turns translation on or off. Two more move the lyrics 0.1 s later or earlier, for a car whose speakers trail the phone; that correction is kept for the car only. |
 | **A warning** | At the start of every drive, not once ever. It is not a licence agreement to click past. |
 
 ## What it will not do

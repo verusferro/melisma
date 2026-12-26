@@ -311,6 +311,8 @@ data class Settings(
     // ---- timing ----------------------------------------------------------
     /** Nudges every timestamp. Positive means "the lyrics are late, pull them earlier". */
     val syncOffsetMs: Int = 0,
+    /** Added to [offsetFor] on the car's screen only: how far the car's speakers trail the phone. */
+    val carSyncOffsetMs: Int = 0,
     /**
      * Songs given an offset of their own, by track key, added to [syncOffsetMs].
      *
@@ -559,6 +561,9 @@ data class Settings(
      * would be worse than either being wrong on its own.
      */
     fun offsetFor(trackKey: String?): Int = syncOffsetMs + (trackKey?.let { trackOffsets[it] } ?: 0)
+
+    /** [offsetFor] as the car's screens want it, with the car's own correction. */
+    fun carOffsetFor(trackKey: String?): Int = offsetFor(trackKey) + carSyncOffsetMs
 
     /** True when a cache server is configured and the developer options are on. */
     val cacheServerActive: Boolean
@@ -873,6 +878,7 @@ class SettingsStore internal constructor(
         backupLeftovers = unfinishedBackups.filter { it.stuck }.map { it.name },
 
         syncOffsetMs = prefs.getInt(KEY_SYNC_OFFSET, 0),
+        carSyncOffsetMs = prefs.getInt(KEY_CAR_SYNC_OFFSET, 0),
         trackOffsets = prefs.getStringSet(KEY_TRACK_OFFSETS, null).orEmpty().mapNotNull { entry ->
             val split = entry.lastIndexOf(READING_SEPARATOR)
             if (split <= 0 || split == entry.lastIndex) return@mapNotNull null
@@ -1239,6 +1245,8 @@ class SettingsStore internal constructor(
     // ---- timing -------------------------------------------------------------
 
     fun setSyncOffset(ms: Int) = edit { putInt(KEY_SYNC_OFFSET, ms.coerceIn(SYNC_OFFSET_RANGE)) }
+
+    fun setCarSyncOffset(ms: Int) = edit { putInt(KEY_CAR_SYNC_OFFSET, ms.coerceIn(SYNC_OFFSET_RANGE)) }
 
     fun setTapLineToSeek(value: Boolean) = edit { putBoolean(KEY_TAP_TO_SEEK, value) }
 
@@ -1621,6 +1629,7 @@ class SettingsStore internal constructor(
         )
 
         const val KEY_SYNC_OFFSET = "sync_offset_ms"
+        const val KEY_CAR_SYNC_OFFSET = "car_sync_offset_ms"
         const val KEY_TAP_TO_SEEK = "tap_to_seek"
         const val KEY_SCROLL_RESUME = "scroll_resume_ms"
         const val KEY_FREE_READ = "free_read"

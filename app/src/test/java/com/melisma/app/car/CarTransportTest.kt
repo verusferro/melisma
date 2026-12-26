@@ -33,6 +33,13 @@ class CarTransportTest {
     }
 
     @Test
+    fun `names too long for the car's card are cut to one line`() {
+        assertEquals("Tin River", oneCardLine("Tin River", 9))
+        assertEquals("Tin Riv…", oneCardLine("Tin Rivers", 8))
+        assertEquals("川川川…", oneCardLine("川川川川川", 8))
+    }
+
+    @Test
     fun `a seek-only session earns no strip at all`() {
         // The crash. `Transport.any` is true here because seeking is a capability, but there is no
         // seek button on a car screen — so the list has to come back empty and the caller has to
