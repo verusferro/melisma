@@ -5,6 +5,14 @@ for whatever your phone is playing. This one also reads the lyrics you already h
 Android Auto screen. For everything else the app does, see the
 [original README](https://github.com/MelismaApp/melisma#readme).
 
+![Lyrics from a music file on the Android Auto screen, beside Google Maps](docs/fork/car.png)
+
+| The buttons, shown on touch | On the phone |
+|---|---|
+| <img src="docs/fork/car-buttons.png" width="560" alt="The car screen with previous, pause, next, translation and two sync buttons"> | <img src="docs/fork/phone.png" width="220" alt="The same song on the phone, with a long artist line scrolling"> |
+
+<sub>The song, its cover and its words were made up for these pictures.</sub>
+
 ## What this fork adds
 
 **Lyrics from your own files**
