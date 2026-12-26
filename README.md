@@ -26,6 +26,12 @@ No login, no account, and it works out of the box.
 |---|---|---|
 | ![](docs/cinema-portrait.png) | ![](docs/popup-lyrics.png) | ![](docs/copy-lines.png) |
 
+> [!IMPORTANT]
+> This is a modified copy of [Melisma](https://github.com/MelismaApp/melisma), changed in December
+> 2026, and is not affiliated with it. It adds synced lyrics from your own files (FLAC and MP3 tags,
+> or a `.lrc` beside the song) and, on Android Auto, buttons for translation and sync and a layout
+> that fits beside a map. The badges, releases and Play links below are the original's.
+
 > [!NOTE]
 > This is an unofficial port of [**Spicy Lyrics**](https://github.com/Spikerko/spicy-lyrics) (a
 > [Spicetify](https://github.com/spicetify/cli) extension) to Android — its look, its motion and its
@@ -212,6 +218,7 @@ while you go and find its token costs nothing.
 |---|---|---|
 | **Notification access** | The only way Android lets an app read another app's media session. The service that holds it ignores notifications entirely. | Nothing |
 | **Internet**, network state | Looking lyrics up, and noticing when there is no connection to look with. Also sending your settings to a TV on your own network, when you choose to. | The track title, artist, album and duration, to the lyrics sources you have enabled, and to MusicBrainz and Deezer to identify the recording (a Deezer track's id, for Deezer's own) — *Settings → Where lyrics come from → Identify the recording* switches the last part off |
+| **Music and audio** | Optional, asked for in *Settings → This track*. Finds the file being played, to read the synced lyrics embedded in it (FLAC and MP3), or in a `.lrc` of the same name beside it once you pick your music folder. | Nothing |
 | **Install packages** | Only when you press Install on an in-app update. On Android 12 and up it installs without Android's own confirmation screen when Android allows it, and shows that screen when not. Optionally through [Shizuku](docs/INSTALL.md#updating-through-shizuku), which asks nothing. Only an update signed with the release key installs. | Nothing |
 
 There is no analytics, no crash reporting and no account. Lyrics are kept on the device and nowhere

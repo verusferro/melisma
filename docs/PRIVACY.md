@@ -12,7 +12,8 @@ written against the source code in this repository — all of which you can read
   no library in the app that collects any of it.
 - No account, and no profile of you anywhere. Melisma has no server of its own.
 - Nothing you listen to is recorded or sent anywhere except as a lyrics lookup, described below.
-- No contacts, no location, no photos, no microphone, no files beyond ones you choose yourself.
+- No contacts, no location, no photos, no microphone, no files beyond ones you choose yourself and,
+  if you allow it, your music files, which are read on the phone for the lyrics embedded in them.
 
 ## What is on your phone, and stays there
 

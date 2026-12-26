@@ -112,6 +112,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.Image
 import androidx.activity.compose.rememberLauncherForActivityResult
+import com.melisma.app.lyrics.provider.EmbeddedLyrics
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
@@ -1321,6 +1322,46 @@ fun SettingsSheet(
                                 localRemoved = true
                             }
                         },
+                    )
+                }
+
+                var canReadMusic by remember {
+                    mutableStateOf(
+                        context.checkSelfPermission(EmbeddedLyrics.PERMISSION) ==
+                            android.content.pm.PackageManager.PERMISSION_GRANTED,
+                    )
+                }
+                val askToReadMusic = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestPermission(),
+                ) { granted ->
+                    canReadMusic = granted
+                    if (granted) container.lyrics.retry()
+                }
+                if (!canReadMusic) {
+                    ActionRow(
+                        title = "Use lyrics embedded in your music files",
+                        subtitle = "Needs access to the music on this phone",
+                        accent = accent,
+                        onClick = { askToReadMusic.launch(EmbeddedLyrics.PERMISSION) },
+                    )
+                }
+                val pickMusicFolder = rememberLauncherForActivityResult(
+                    ActivityResultContracts.OpenDocumentTree(),
+                ) { folder ->
+                    if (folder != null) {
+                        context.contentResolver.takePersistableUriPermission(
+                            folder,
+                            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                        )
+                        container.lyrics.retry()
+                    }
+                }
+                if (canReadMusic) {
+                    ActionRow(
+                        title = "Use .lrc files beside your songs",
+                        subtitle = "Pick your music folder; each file needs the same name as its song",
+                        accent = accent,
+                        onClick = { pickMusicFolder.launch(null) },
                     )
                 }
 

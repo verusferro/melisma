@@ -517,12 +517,19 @@ class LyricsRepository(
         // having been asked, so the ranking below neither asks it again nor forgets what it said.
         var missing: Pair<String, LyricsCache.Outcome>? = null
         chosenProvider(key)?.let { provider ->
-            if (localStore.fetch(request) != null) return@let
+            if (localStore.has(request)) return@let
             when (val chosen = fetchChosen(request, key, provider, freshen)) {
                 Chosen.SHOWN -> return
                 is Chosen.Missing -> missing = provider.id to chosen.outcome
                 null -> Unit
             }
+        }
+
+        // A local file always wins, and answers without touching the network. Before the cache, so
+        // an online answer stored earlier does not hide the lyrics inside the song's own file.
+        localStore.fetch(request)?.let { document ->
+            base.value = Base.Ready(key, document)
+            return
         }
 
         // An answer past its thirty days: asked for afresh below when there is a connection, and
@@ -547,12 +554,6 @@ class LyricsRepository(
             }
 
             null -> Unit
-        }
-
-        // A local file always wins, and answers without touching the network.
-        localStore.fetch(request)?.let { document ->
-            base.value = Base.Ready(key, document)
-            return
         }
 
         if (!isOnline()) {

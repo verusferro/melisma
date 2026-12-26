@@ -15,6 +15,8 @@ import java.io.File
  * Always consulted first: if you took the trouble to hand-time a TTML file for a
  * track, no online database should be allowed to overrule it. Files are keyed by the
  * same cache key the rest of the app uses, so an import sticks to that track.
+ *
+ * With no import, synced lyrics embedded in the song's own file are used: see [EmbeddedLyrics].
  */
 class LocalLyricsStore(private val context: Context) : LyricsProvider {
 
@@ -34,7 +36,8 @@ class LocalLyricsStore(private val context: Context) : LyricsProvider {
                 val text = runCatching { file.readText() }.getOrNull() ?: continue
                 parse(text, extension)?.let { return@withContext it }
             }
-            null
+            EmbeddedLyrics.find(context, request)
+                ?.let { LrcParser.toDocument(it, "your music file", id, request.durationMs) }
         }
 
     /**

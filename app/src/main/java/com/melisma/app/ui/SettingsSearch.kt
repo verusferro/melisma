@@ -150,6 +150,8 @@ internal object SettingsSearch {
 
         SettingEntry("track", "Copy all the lyrics", "clipboard text share export"),
         SettingEntry("track", "Forget the imported lyrics file", "remove delete local lrc ttml", needs = "an imported file for this track"),
+        SettingEntry("track", "Use lyrics embedded in your music files", "local flac mp3 tag permission audio", needs = "music access not granted yet"),
+        SettingEntry("track", "Use .lrc files beside your songs", "local lrc file folder music sidecar", needs = "music access granted"),
         SettingEntry("track", "Look this track up again", "refresh reload retry refetch wrong lyrics cache"),
         SettingEntry("track", "Lyrics from", "choose pick source provider this song wrong lyrics", needs = "no imported file for this track"),
         SettingEntry("track", "Offset for this song", "delay late early lag sync timing this track live remaster out of step", needs = "a song playing"),

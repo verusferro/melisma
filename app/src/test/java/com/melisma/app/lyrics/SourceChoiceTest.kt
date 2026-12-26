@@ -181,6 +181,48 @@ class SourceChoiceTest {
     }
 
     @Test
+    fun `lyrics in the song's file beat a stored online answer, but not a chosen source`() = runBlocking {
+        val repository = repository()
+        repository.setTrack(track)
+        repository.shown("amll")
+
+        val text = "[00:01.00]paper boats"
+        val comment = "LYRICS=$text".toByteArray()
+        fun le(value: Int) = java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(value).array()
+        val tags = le(0) + le(1) + le(comment.size) + comment
+        val song = File(context.cacheDir, "song.flac")
+        song.writeBytes("fLaC".toByteArray() + byteArrayOf(0x84.toByte(), 0, 0, tags.size.toByte()) + tags)
+        val library = OneSong(track, song)
+        library.attachInfo(context, android.content.pm.ProviderInfo().apply { authority = "media" })
+        org.robolectric.shadows.ShadowContentResolver.registerProviderInternal("media", library)
+
+        val next = repository()
+        next.setTrack(track)
+        assertEquals("paper boats", next.shown("local").lines.first { it.text.isNotBlank() }.text)
+
+        next.chooseSource(track.cacheKey, "lrclib")
+        next.shown("lrclib")
+        Unit
+    }
+
+    private class OneSong(val track: TrackInfo, val file: File) : android.content.ContentProvider() {
+        override fun onCreate() = true
+        override fun query(
+            uri: android.net.Uri, projection: Array<String>?, s: String?, a: Array<String>?, o: String?,
+        ) = android.database.MatrixCursor(projection!!).apply {
+            addRow(arrayOf<Any?>(1L, track.title, track.artist, track.durationMs, null, null, null))
+        }
+        override fun openFile(uri: android.net.Uri, mode: String): android.os.ParcelFileDescriptor =
+            android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+        override fun getType(uri: android.net.Uri): String? = null
+        override fun insert(uri: android.net.Uri, values: android.content.ContentValues?): android.net.Uri? = null
+        override fun delete(uri: android.net.Uri, s: String?, a: Array<String>?) = 0
+        override fun update(
+            uri: android.net.Uri, values: android.content.ContentValues?, s: String?, a: Array<String>?,
+        ) = 0
+    }
+
+    @Test
     fun `the choice is remembered for the next play`() = runBlocking {
         val first = repository()
         first.setTrack(track)
