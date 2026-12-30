@@ -7,8 +7,8 @@ on a surface the car hands over, not a second implementation of it.
 Everything it shows follows the settings on your phone. There is nothing to toggle from the driver's
 seat, which is the point: a car is the worst possible place to be changing anything.
 
-> ⚠️ Moving words are as easy to stare at as they are to glance at. The app says so at the start of
-> every drive, and it is worth saying here too: if the animation pulls at your eyes, **Settings →
+> ⚠️ Moving words are as easy to stare at as they are to glance at. If the animation pulls at your
+> eyes, **Settings →
 > Android Auto → Plain screen in the car** replaces it with two lines of static text.
 
 ## Setting it up
@@ -96,7 +96,6 @@ which skips the install checks altogether.
 | **Cinema view** | If the phone is in Cinema view, the car shows the cover, the title, the artist and a progress line beside the words, on the side the phone was told to use. |
 | **The controls** | Play, pause, previous and next, drawn by the car rather than by us — bigger targets, in the place the driver already looks for them. Only the ones the player actually accepts. |
 | **Translation and sync** | A button turns translation on or off. Two more move the lyrics 0.1 s later or earlier, for a car whose speakers trail the phone; that correction is kept for the car only. |
-| **A warning** | At the start of every drive, not once ever. It is not a licence agreement to click past. |
 
 ## What it will not do
 

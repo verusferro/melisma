@@ -33,6 +33,19 @@ class CarTransportTest {
     }
 
     @Test
+    fun `the plain screen gets two buttons at most`() {
+        // PaneTemplate throws "Action list exceeded max number of 2 actions" on a third.
+        assertEquals(
+            listOf(CarTransport.PLAY_PAUSE, CarTransport.NEXT),
+            plainCarTransportFor(Transport(playPause = true, skipNext = true, skipPrevious = true)),
+        )
+        assertEquals(
+            listOf(CarTransport.PREVIOUS, CarTransport.PLAY_PAUSE),
+            plainCarTransportFor(Transport(playPause = true, skipPrevious = true)),
+        )
+    }
+
+    @Test
     fun `names too long for the car's card are cut to one line`() {
         assertEquals("Tin River", oneCardLine("Tin River", 9))
         assertEquals("Tin Riv…", oneCardLine("Tin Rivers", 8))

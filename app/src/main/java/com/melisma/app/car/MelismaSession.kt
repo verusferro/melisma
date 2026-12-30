@@ -83,12 +83,9 @@ class MelismaSession : Session(), SavedStateRegistryOwner {
             runCatching {
                 carContext.getCarService(AppManager::class.java)
                     .setSurfaceCallback(CarScreenSurface(this, app, surface))
-            }
+            }.onFailure { surface.onLive(false) }
         }
 
-        // The warning is the root screen rather than a dialog over the lyrics, which makes it the one
-        // thing that cannot be skipped by the host restoring a previous screen — and makes the back
-        // gesture from the lyrics land on it rather than closing the app.
-        return RoadWarningScreen(carContext, surface)
+        return CarLyricsScreen(carContext, surface)
     }
 }

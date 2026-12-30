@@ -241,7 +241,7 @@ class CarLyricsScreen(
             .setTitle(title)
             .setHeaderAction(Action.BACK)
 
-        transportStrip()?.let { template.setActionStrip(it) }
+        transportStrip(plainCarTransportFor(transport))?.let { template.setActionStrip(it) }
         return template.build()
     }
 
@@ -253,8 +253,7 @@ class CarLyricsScreen(
      * has `transport.any` true while earning no buttons at all — which would have taken down both car
      * templates for that one player.
      */
-    private fun Content.transportStrip(): ActionStrip? {
-        val wanted = carTransportFor(transport)
+    private fun Content.transportStrip(wanted: List<CarTransport> = carTransportFor(transport)): ActionStrip? {
         if (wanted.isEmpty()) return null
 
         val strip = ActionStrip.Builder()
@@ -359,3 +358,7 @@ internal fun carTransportFor(transport: Transport): List<CarTransport> = buildLi
     if (transport.playPause) add(CarTransport.PLAY_PAUSE)
     if (transport.skipNext) add(CarTransport.NEXT)
 }
+
+/** The same for the plain screen, whose `PaneTemplate` throws on a third button. */
+internal fun plainCarTransportFor(transport: Transport): List<CarTransport> =
+    carTransportFor(transport).takeLast(2)

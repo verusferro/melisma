@@ -71,6 +71,7 @@ class CarScreenSurface(
             // A host that will not give us a display is a host we fall back from, not one we crash
             // on: the templated two-line screen is a complete answer on its own.
             Log.w(TAG, "no virtual display for the car surface: ${failure.message}")
+            state.onLive(false)
             return
         }
         display = created
@@ -99,6 +100,7 @@ class CarScreenSurface(
             .onSuccess { state.onLive(true) }
             .onFailure { failure ->
                 Log.w(TAG, "the car presentation would not show: ${failure.message}")
+                state.onLive(false)
                 release()
             }
     }
@@ -125,7 +127,7 @@ class CarScreenSurface(
      * connection down is not an orderly shutdown.
      */
     private fun release() {
-        state.onLive(false)
+        state.onVisibleArea(Rect())
         runCatching { presentation?.dismiss() }
         presentation = null
         runCatching { display?.release() }

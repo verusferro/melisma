@@ -19,9 +19,13 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 class CarSurfaceState {
 
-    private val _live = MutableStateFlow(false)
+    private val _live = MutableStateFlow(true)
 
-    /** True once the host has handed over a surface and it is being drawn on. */
+    /**
+     * False once drawing on the car has failed. True before the first surface and between two of them:
+     * the host takes the surface back on every switch to another app, and swapping to the plain screen
+     * each time would flash it on the way back.
+     */
     val live: StateFlow<Boolean> = _live.asStateFlow()
 
     private val _visibleArea = MutableStateFlow(Rect())
