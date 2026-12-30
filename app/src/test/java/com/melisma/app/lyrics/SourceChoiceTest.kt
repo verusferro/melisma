@@ -181,10 +181,12 @@ class SourceChoiceTest {
     }
 
     @Test
-    fun `lyrics in the song's file beat a stored online answer, but not a chosen source`() = runBlocking {
+    fun `lyrics in the song's file give way to word-timed ones and a chosen source, and to nothing else`() = runBlocking {
+        val words = word.document
+        word.document = null
         val repository = repository()
         repository.setTrack(track)
-        repository.shown("amll")
+        repository.shown("lrclib")
 
         val text = "[00:01.00]paper boats"
         val comment = "LYRICS=$text".toByteArray()
@@ -199,6 +201,17 @@ class SourceChoiceTest {
         val next = repository()
         next.setTrack(track)
         assertEquals("paper boats", next.shown("local").lines.first { it.text.isNotBlank() }.text)
+
+        word.document = words
+        next.retry()
+        next.shown("amll")
+
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        val online = manager.getNetworkCapabilities(manager.activeNetwork)
+        shadowOf(manager).setNetworkCapabilities(manager.activeNetwork, ShadowNetworkCapabilities.newInstance())
+        next.retry()
+        next.shown("local")
+        shadowOf(manager).setNetworkCapabilities(manager.activeNetwork, online)
 
         next.chooseSource(track.cacheKey, "lrclib")
         next.shown("lrclib")
