@@ -266,6 +266,8 @@ data class Settings(
      * anything, so every choice the car screen makes is one the phone already made.
      */
     val carSimpleScreen: Boolean = false,
+    /** The lyrics as a music card beside the map in the car. See [com.melisma.app.car.CarCard]. */
+    val carLyricsCard: Boolean = true,
     /** False until the welcome guide has been read once. */
     val welcomeSeen: Boolean = false,
 
@@ -865,6 +867,7 @@ class SettingsStore internal constructor(
         mediaPanelSide = prefs.enum(KEY_PANEL_SIDE, MediaPanelSide.START),
         keepScreenOn = prefs.getBoolean(KEY_KEEP_SCREEN_ON, true),
         carSimpleScreen = prefs.getBoolean(KEY_CAR_SIMPLE, false),
+        carLyricsCard = prefs.getBoolean(KEY_CAR_CARD, true),
         showCredits = prefs.getBoolean(KEY_SHOW_CREDITS, true),
         welcomeSeen = prefs.getBoolean(KEY_WELCOME_SEEN, false),
         lyricsLimitBytes = prefs.getLong(KEY_LYRICS_LIMIT, 50L * 1024 * 1024),
@@ -1088,6 +1091,8 @@ class SettingsStore internal constructor(
     fun setKeepScreenOn(value: Boolean) = edit { putBoolean(KEY_KEEP_SCREEN_ON, value) }
 
     fun setCarSimpleScreen(value: Boolean) = edit { putBoolean(KEY_CAR_SIMPLE, value) }
+
+    fun setCarLyricsCard(value: Boolean) = edit { putBoolean(KEY_CAR_CARD, value) }
 
     fun setShowCredits(value: Boolean) = edit { putBoolean(KEY_SHOW_CREDITS, value) }
 
@@ -1588,6 +1593,7 @@ class SettingsStore internal constructor(
         const val KEY_PANEL_SIDE = "media_panel_side"
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_CAR_SIMPLE = "car_simple_screen"
+        const val KEY_CAR_CARD = "car_lyrics_card"
         const val KEY_SHOW_CREDITS = "show_credits"
         const val KEY_WELCOME_SEEN = "welcome_seen"
         const val KEY_LYRICS_LIMIT = "lyrics_limit_bytes"

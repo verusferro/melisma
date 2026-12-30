@@ -230,7 +230,7 @@ private class ProviderInfo(
 private val PROVIDER_INFO = mapOf(
     "local" to ProviderInfo(
         "Your own files",
-        "Imported .lrc / .ttml. Always tried first and always wins.",
+        "Imported .lrc / .ttml always win. Lyrics in the song's own file give way to word-by-word ones.",
     ),
     "cacheserver" to ProviderInfo(
         "Cache server",
@@ -632,6 +632,14 @@ fun SettingsSheet(
                         "to give the app a screen to draw on, in which case you get this " +
                         "anyway.\n\nEither way the controls are the car's own buttons rather than " +
                         "ours: the host draws them, at the size it thinks a driver should be given.",
+                )
+
+                ToggleRow(
+                    title = "Lyrics in the music card",
+                    subtitle = "This line and the next, beside the map in the car",
+                    checked = settings.carLyricsCard,
+                    accent = accent,
+                    onCheckedChange = { store.setCarLyricsCard(it) },
                 )
             }
 

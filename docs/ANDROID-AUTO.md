@@ -95,6 +95,7 @@ which skips the install checks altogether.
 | **Spotify Canvas, blurred** | If Canvas is set to *Blurred*, the blurred video plays behind the words, as on the phone (Android 12 or later). *Full* does not play in the car: a video is something to watch, and blurred it is only colour in motion. |
 | **Cinema view** | If the phone is in Cinema view, the car shows the cover, the title, the artist and a progress line beside the words, on the side the phone was told to use. |
 | **The controls** | Play, pause, previous and next, drawn by the car rather than by us — bigger targets, in the place the driver already looks for them. Only the ones the player actually accepts. |
+| **A music card** | On Android Auto's home screen, beside the map: the line being sung and the next, as if they were a song's title and artist. It is for screens too small to show the app and a map together. Its buttons press the player's. Android Auto keeps the player's own card on top: swipe to this one, or turn it off in *Settings → Android Auto*. |
 | **Translation and sync** | A button turns translation on or off. Two more move the lyrics 0.1 s later or earlier, for a car whose speakers trail the phone; that correction is kept for the car only. |
 
 ## What it will not do

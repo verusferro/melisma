@@ -22,6 +22,7 @@ import com.melisma.app.lyrics.provider.SpotifyLyricsProvider
 import com.melisma.app.lyrics.romanize.Romanizer
 import com.melisma.app.lyrics.translate.LyricsTranslator
 import com.melisma.app.lyrics.translate.TranslationStore
+import com.melisma.app.car.CarCard
 import com.melisma.app.media.MediaSessionRepository
 import com.melisma.app.media.NowPlayingExtras
 import com.melisma.app.media.SpotifyExtras
@@ -304,6 +305,9 @@ class AppContainer(context: Context) {
             if (value) lastActivityAt = System.currentTimeMillis()
         }
 
+    /** The lyrics as a music card in the car, beside the map. */
+    val carCard = CarCard(context.applicationContext ?: context, this)
+
     /** Whether the window on screen is the floating one. Set by the activity. */
     private val _inPopup = MutableStateFlow(false)
 
@@ -338,7 +342,7 @@ class AppContainer(context: Context) {
 
             val timeout = settings.current.backgroundTimeoutMinutes
             val playing = media.snapshot.value.playback.isPlaying
-            if (timeout <= 0 || playing || uiVisible || carConnected) {
+            if (timeout <= 0 || playing || uiVisible || carConnected || carCard.active) {
                 lastActivityAt = System.currentTimeMillis()
                 continue
             }
@@ -906,6 +910,7 @@ class MelismaApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.carCard.watch()
     }
 }
 

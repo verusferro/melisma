@@ -87,6 +87,7 @@ internal object SettingsSearch {
         SettingEntry("car", "Android Auto", "car head unit driving dashboard unknown sources vehicle", isSection = true),
         SettingEntry("car", "Copy the Android Auto report", "install record installer play sideload missing launcher car not showing"),
         SettingEntry("car", "Plain screen in the car", "simple static text two lines android auto driving"),
+        SettingEntry("car", "Lyrics in the music card", "android auto dashboard map split screen media player"),
 
         SettingEntry("display", "Text size", "font size bigger smaller larger zoom scale"),
         SettingEntry("display", "Font", "typeface serif rounded lettering style"),

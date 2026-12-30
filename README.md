@@ -20,13 +20,15 @@ Android Auto screen. For everything else the app does, see the
 - Synced lyrics embedded in FLAC (`LYRICS`) and MP3 (`USLT`) tags.
 - A `.lrc` file beside the song with the same name: `Song.flac` and `Song.lrc`.
 - Both work offline, with any music player that shows what it is playing to Android, and are used
-  before online sources. A source you choose for a song still wins.
+  unless an online source has word-by-word lyrics. A source you choose for a song still wins.
 
 **Android Auto**
 
 - Lyrics use the full width under the song card when the screen is shared with a map.
 - Buttons to turn translation on or off, and to move the lyrics 0.1 s earlier or later. That offset
   is kept for the car only.
+- On screens too small to show the app beside a map, the current line and the next appear in the music
+  card on Android Auto's home screen. Swipe that card to get to them.
 - The song card stays short, so long titles and artist lists do not cover the lyrics.
 
 **On the phone**
