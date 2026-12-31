@@ -16,8 +16,7 @@ import java.io.File
  * track, no online database should be allowed to overrule it. Files are keyed by the
  * same cache key the rest of the app uses, so an import sticks to that track.
  *
- * With no import, synced lyrics embedded in the song's own file are used: see [EmbeddedLyrics]. Those
- * do give way to word-timed ones from online.
+ * With no import, synced lyrics embedded in the song's own file are used: see [EmbeddedLyrics].
  */
 class LocalLyricsStore(private val context: Context) : LyricsProvider {
 

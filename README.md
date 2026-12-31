@@ -20,7 +20,7 @@ Android Auto screen. For everything else the app does, see the
 - Synced lyrics embedded in FLAC (`LYRICS`) and MP3 (`USLT`) tags.
 - A `.lrc` file beside the song with the same name: `Song.flac` and `Song.lrc`.
 - Both work offline, with any music player that shows what it is playing to Android, and are used
-  unless an online source has word-by-word lyrics. A source you choose for a song still wins.
+  before any online source. A source you choose for a song still wins.
 
 **Android Auto**
 

@@ -356,7 +356,7 @@ class LyricsRepository(
             // Not "played": a queued song that gets skipped must not outlive one that was heard.
             val held = cache.get(key, played = false) as? LyricsCache.Result.Hit
             if ((held != null && !held.stale) || !isOnline()) return@launch
-            if (localStore.has(request) || localStore.fetch(request)?.kind == LyricsKind.SYLLABLE) return@launch
+            if (localStore.fetch(request) != null) return@launch
 
             val answer = query(request)
             // Only a hit is worth keeping. A miss here may say more about the thin
@@ -525,12 +525,10 @@ class LyricsRepository(
             }
         }
 
-        // An imported file always wins, and answers without touching the network. So do word-timed
-        // lyrics inside the song's own file, which nothing online improves on. Line-timed ones from
-        // the file give way to word-timed ones from online, and to nothing else.
-        val own = localStore.fetch(request)
-        if (own != null && (own.kind == LyricsKind.SYLLABLE || localStore.has(request))) {
-            base.value = Base.Ready(key, own)
+        // A local file always wins, and answers without touching the network. Before the cache, so
+        // an online answer stored earlier does not hide the lyrics inside the song's own file.
+        localStore.fetch(request)?.let { document ->
+            base.value = Base.Ready(key, document)
             return
         }
 
@@ -548,7 +546,7 @@ class LyricsRepository(
                         cache.put(key, cached.document, cached.outcomes + (id to outcome), savedAtMs = cached.savedAtMs)
                     }
                 }
-                base.value = Base.Ready(key, wordTimedFirst(own, cached.document) ?: cached.document)
+                base.value = Base.Ready(key, cached.document)
                 // Answered from the cache, then quietly improved for next time if anyone was
                 // never asked. Deliberately after the answer is on screen and never awaited.
                 upgradeAfter(request, key, cached)
@@ -558,17 +556,13 @@ class LyricsRepository(
             null -> Unit
         }
 
-        val held = wordTimedFirst(own, old)
         if (!isOnline()) {
-            base.value = held?.let { Base.Ready(key, it) } ?: Base.Offline
+            base.value = old?.let { Base.Ready(key, it) } ?: Base.Offline
             return
         }
 
-        // The file's own words are up while the sources are asked, which can take seconds.
-        if (own != null) base.value = Base.Ready(key, held ?: own)
-
         when (val answer = query(request, alreadyAsked = missing)) {
-            is Query.Broke -> base.value = held?.let { Base.Ready(key, it) } ?: Base.Failed(answer.message)
+            is Query.Broke -> base.value = old?.let { Base.Ready(key, it) } ?: Base.Failed(answer.message)
             is Query.Answered -> {
                 // A miss is only worth remembering when it is a real answer. If a source
                 // timed out or returned a 503, we do not know that this track has no
@@ -577,7 +571,7 @@ class LyricsRepository(
                 if (answer.document != null || !answer.provisional) {
                     cache.put(key, answer.document, answer.outcomes)
                 }
-                base.value = wordTimedFirst(own, answer.document ?: old)
+                base.value = (answer.document ?: old)
                     ?.let { Base.Ready(key, it) }
                     ?: Base.NotFound
                 if (request.isrc == null && answer.document?.kind != LyricsKind.SYLLABLE) {
@@ -1412,10 +1406,6 @@ class LyricsRepository(
         const val MIN_COMPLETENESS = 0.6f
     }
 }
-
-/** [online] if it is word-timed, else [own], the lyrics in or beside the song's file, if there are any. */
-internal fun wordTimedFirst(own: LyricsDocument?, online: LyricsDocument?): LyricsDocument? =
-    if (own == null || online?.kind == LyricsKind.SYLLABLE) online else own
 
 /**
  * Which providers to ask for a track, in the order the user put them in.
